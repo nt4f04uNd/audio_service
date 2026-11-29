@@ -33,8 +33,7 @@ late AudioHandler _audioHandler;
 extension DemoAudioHandler on AudioHandler {
   Future<void> switchToHandler(int? index) async {
     if (index == null) return;
-    await _audioHandler
-        .customAction('switchToHandler', <String, dynamic>{'index': index});
+    await _audioHandler.customAction('switchToHandler', <String, dynamic>{'index': index});
   }
 }
 
@@ -101,8 +100,7 @@ class MainScreen extends StatelessWidget {
                     StreamBuilder<dynamic>(
                       stream: _audioHandler.customState,
                       builder: (context, snapshot) {
-                        final handlerIndex =
-                            (snapshot.data?.handlerIndex as int?) ?? 0;
+                        final handlerIndex = (snapshot.data?.handlerIndex as int?) ?? 0;
                         return DropdownButton<int>(
                           value: handlerIndex,
                           items: [
@@ -123,16 +121,12 @@ class MainScreen extends StatelessWidget {
                           IconButton(
                             icon: const Icon(Icons.skip_previous),
                             iconSize: 64.0,
-                            onPressed: mediaItem == queue.first
-                                ? null
-                                : _audioHandler.skipToPrevious,
+                            onPressed: mediaItem == queue.first ? null : _audioHandler.skipToPrevious,
                           ),
                           IconButton(
                             icon: const Icon(Icons.skip_next),
                             iconSize: 64.0,
-                            onPressed: mediaItem == queue.last
-                                ? null
-                                : _audioHandler.skipToNext,
+                            onPressed: mediaItem == queue.last ? null : _audioHandler.skipToNext,
                           ),
                         ],
                       ),
@@ -143,9 +137,7 @@ class MainScreen extends StatelessWidget {
             ),
             // Play/pause/stop buttons.
             StreamBuilder<bool>(
-              stream: _audioHandler.playbackState
-                  .map((state) => state.playing)
-                  .distinct(),
+              stream: _audioHandler.playbackState.map((state) => state.playing).distinct(),
               builder: (context, snapshot) {
                 final playing = snapshot.data ?? false;
                 return Row(
@@ -173,12 +165,9 @@ class MainScreen extends StatelessWidget {
             ),
             // Display the processing state.
             StreamBuilder<AudioProcessingState>(
-              stream: _audioHandler.playbackState
-                  .map((state) => state.processingState)
-                  .distinct(),
+              stream: _audioHandler.playbackState.map((state) => state.processingState).distinct(),
               builder: (context, snapshot) {
-                final processingState =
-                    snapshot.data ?? AudioProcessingState.idle;
+                final processingState = snapshot.data ?? AudioProcessingState.idle;
                 return Text(
                     // ignore: deprecated_member_use
                     "Processing state: ${describeEnum(processingState)}");
@@ -208,19 +197,13 @@ class MainScreen extends StatelessWidget {
 
   /// A stream reporting the combined state of the current media item and its
   /// current position.
-  Stream<MediaState> get _mediaStateStream =>
-      Rx.combineLatest2<MediaItem?, Duration, MediaState>(
-          _audioHandler.mediaItem,
-          AudioService.position,
-          (mediaItem, position) => MediaState(mediaItem, position));
+  Stream<MediaState> get _mediaStateStream => Rx.combineLatest2<MediaItem?, Duration, MediaState>(
+      _audioHandler.mediaItem, AudioService.position, (mediaItem, position) => MediaState(mediaItem, position));
 
   /// A stream reporting the combined state of the current queue and the current
   /// media item within that queue.
-  Stream<QueueState> get _queueStateStream =>
-      Rx.combineLatest2<List<MediaItem>, MediaItem?, QueueState>(
-          _audioHandler.queue,
-          _audioHandler.mediaItem,
-          (queue, mediaItem) => QueueState(queue, mediaItem));
+  Stream<QueueState> get _queueStateStream => Rx.combineLatest2<List<MediaItem>, MediaItem?, QueueState>(
+      _audioHandler.queue, _audioHandler.mediaItem, (queue, mediaItem) => QueueState(queue, mediaItem));
 
   IconButton _playButton() => IconButton(
         icon: const Icon(Icons.play_arrow),
@@ -264,8 +247,7 @@ class CustomEvent {
 class MainSwitchHandler extends SwitchAudioHandler {
   final List<AudioHandler> handlers;
   @override
-  BehaviorSubject<dynamic> customState =
-      BehaviorSubject<dynamic>.seeded(CustomEvent(0));
+  BehaviorSubject<dynamic> customState = BehaviorSubject<dynamic>.seeded(CustomEvent(0));
 
   MainSwitchHandler(this.handlers) : super(handlers.first) {
     // Configure the app's audio category and attributes for speech.
@@ -275,8 +257,7 @@ class MainSwitchHandler extends SwitchAudioHandler {
   }
 
   @override
-  Future<dynamic> customAction(String name,
-      [Map<String, dynamic>? extras]) async {
+  Future<dynamic> customAction(String name, [Map<String, dynamic>? extras]) async {
     switch (name) {
       case 'switchToHandler':
         stop();
@@ -291,11 +272,9 @@ class MainSwitchHandler extends SwitchAudioHandler {
 }
 
 /// An [AudioHandler] for playing a list of podcast episodes.
-class AudioPlayerHandler extends BaseAudioHandler
-    with QueueHandler, SeekHandler {
+class AudioPlayerHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
   // ignore: close_sinks
-  final BehaviorSubject<List<MediaItem>> _recentSubject =
-      BehaviorSubject.seeded(<MediaItem>[]);
+  final BehaviorSubject<List<MediaItem>> _recentSubject = BehaviorSubject.seeded(<MediaItem>[]);
   final _mediaLibrary = MediaLibrary();
   final _player = AudioPlayer();
 
@@ -309,9 +288,7 @@ class AudioPlayerHandler extends BaseAudioHandler
     // Load and broadcast the queue
     queue.add(_mediaLibrary.items[MediaLibrary.albumsRootId]!);
     // For Android 11, record the most recent item so it can be resumed.
-    mediaItem
-        .whereType<MediaItem>()
-        .listen((item) => _recentSubject.add([item]));
+    mediaItem.whereType<MediaItem>().listen((item) => _recentSubject.add([item]));
     // Broadcast media item changes.
     _player.currentIndexStream.listen((index) {
       if (index != null) mediaItem.add(queue.value[index]);
@@ -327,19 +304,16 @@ class AudioPlayerHandler extends BaseAudioHandler
       // the loading state to the completed state. Inserting a delay makes it
       // work. Not sure why!
       //await Future.delayed(Duration(seconds: 2)); // magic delay
-      await _player.setAudioSource(ConcatenatingAudioSource(
-        children: queue.value
-            .map((item) => AudioSource.uri(Uri.parse(item.id)))
-            .toList(),
-      ));
+      await _player.setAudioSources(
+        queue.value.map((item) => AudioSource.uri(Uri.parse(item.id))).toList(),
+      );
     } catch (e) {
       print("Error: $e");
     }
   }
 
   @override
-  Future<List<MediaItem>> getChildren(String parentMediaId,
-      [Map<String, dynamic>? options]) async {
+  Future<List<MediaItem>> getChildren(String parentMediaId, [Map<String, dynamic>? options]) async {
     switch (parentMediaId) {
       case AudioService.recentRootId:
         // When the user resumes a media session, tell the system what the most
@@ -356,13 +330,9 @@ class AudioPlayerHandler extends BaseAudioHandler
     switch (parentMediaId) {
       case AudioService.recentRootId:
         final stream = _recentSubject.map((_) => <String, dynamic>{});
-        return _recentSubject.hasValue
-            ? stream.shareValueSeeded(<String, dynamic>{})
-            : stream.shareValue();
+        return _recentSubject.hasValue ? stream.shareValueSeeded(<String, dynamic>{}) : stream.shareValue();
       default:
-        return Stream.value(_mediaLibrary.items[parentMediaId])
-            .map((_) => <String, dynamic>{})
-            .shareValue();
+        return Stream.value(_mediaLibrary.items[parentMediaId]).map((_) => <String, dynamic>{}).shareValue();
     }
   }
 
@@ -389,8 +359,7 @@ class AudioPlayerHandler extends BaseAudioHandler
   @override
   Future<void> stop() async {
     await _player.stop();
-    await playbackState.firstWhere(
-        (state) => state.processingState == AudioProcessingState.idle);
+    await playbackState.firstWhere((state) => state.processingState == AudioProcessingState.idle);
   }
 
   /// Broadcasts the current state to all clients.
@@ -445,8 +414,7 @@ class MediaLibrary {
         title: "A Salute To Head-Scratching Science",
         artist: "Science Friday and WNYC Studios",
         duration: const Duration(milliseconds: 5739820),
-        artUri: Uri.parse(
-            'https://media.wnyc.org/i/1400/1400/l/80/1/ScienceFriday_WNYCStudios_1400.jpg'),
+        artUri: Uri.parse('https://media.wnyc.org/i/1400/1400/l/80/1/ScienceFriday_WNYCStudios_1400.jpg'),
       ),
       MediaItem(
         id: 'https://s3.amazonaws.com/scifri-segments/scifri201711241.mp3',
@@ -454,8 +422,7 @@ class MediaLibrary {
         title: "From Cat Rheology To Operatic Incompetence",
         artist: "Science Friday and WNYC Studios",
         duration: const Duration(milliseconds: 2856950),
-        artUri: Uri.parse(
-            'https://media.wnyc.org/i/1400/1400/l/80/1/ScienceFriday_WNYCStudios_1400.jpg'),
+        artUri: Uri.parse('https://media.wnyc.org/i/1400/1400/l/80/1/ScienceFriday_WNYCStudios_1400.jpg'),
       ),
     ],
   };
@@ -627,8 +594,7 @@ class Sleeper {
   Future<void> sleep([Duration? duration]) async {
     _blockingCompleter = Completer();
     if (duration != null) {
-      await Future.any<void>(
-          [Future.delayed(duration), _blockingCompleter!.future]);
+      await Future.any<void>([Future.delayed(duration), _blockingCompleter!.future]);
     } else {
       await _blockingCompleter!.future;
     }
