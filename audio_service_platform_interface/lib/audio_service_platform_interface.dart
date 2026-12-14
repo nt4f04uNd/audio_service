@@ -16,9 +16,7 @@ abstract class AudioServicePlatform extends PlatformInterface {
   static final Object _token = Object();
 
   static AudioServicePlatform _instance =
-      (!kIsWeb && (Platform.isWindows || Platform.isLinux))
-          ? NoOpAudioService()
-          : MethodChannelAudioService();
+      (!kIsWeb && (Platform.isWindows || Platform.isLinux)) ? NoOpAudioService() : MethodChannelAudioService();
 
   /// The default instance of [AudioServicePlatform] to use.
   ///
@@ -54,28 +52,16 @@ abstract class AudioServicePlatform extends PlatformInterface {
     throw UnimplementedError('stopService() has not been implemented.');
   }
 
-  Future<void> setAndroidPlaybackInfo(
-    SetAndroidPlaybackInfoRequest request,
-  ) async {
-    throw UnimplementedError(
-      'setAndroidPlaybackInfo() has not been implemented.',
-    );
+  Future<void> setAndroidPlaybackInfo(SetAndroidPlaybackInfoRequest request) async {
+    throw UnimplementedError('setAndroidPlaybackInfo() has not been implemented.');
   }
 
-  Future<void> androidForceEnableMediaButtons(
-    AndroidForceEnableMediaButtonsRequest request,
-  ) async {
-    throw UnimplementedError(
-      'androidForceEnableMediaButtons() has not been implemented.',
-    );
+  Future<void> androidForceEnableMediaButtons(AndroidForceEnableMediaButtonsRequest request) async {
+    throw UnimplementedError('androidForceEnableMediaButtons() has not been implemented.');
   }
 
-  Future<void> notifyChildrenChanged(
-    NotifyChildrenChangedRequest request,
-  ) async {
-    throw UnimplementedError(
-      'notifyChildrenChanged() has not been implemented.',
-    );
+  Future<void> notifyChildrenChanged(NotifyChildrenChangedRequest request) async {
+    throw UnimplementedError('notifyChildrenChanged() has not been implemented.');
   }
 
   void setHandlerCallbacks(AudioHandlerCallbacks callbacks) {
@@ -200,9 +186,7 @@ abstract class AudioHandlerCallbacks {
 
   /// Adjust the remote volume on Android. This works only when using
   /// [RemoteAndroidPlaybackInfoMessage].
-  Future<void> androidAdjustRemoteVolume(
-    AndroidAdjustRemoteVolumeRequest request,
-  );
+  Future<void> androidAdjustRemoteVolume(AndroidAdjustRemoteVolumeRequest request);
 }
 
 /// The states of audio processing.
@@ -262,6 +246,7 @@ enum MediaActionMessage {
   setShuffleMode,
 
   // -- iOS/macOS-specific actions --
+
   seekBackward,
   seekForward,
   setSpeed,
@@ -272,13 +257,13 @@ enum MediaActionMessage {
 
 class MediaControlMessage {
   /// A reference to an Android icon resource for the control (e.g.
-  /// `"drawable/ic_action_pause"`).
+  /// `"drawable/ic_action_pause"`)
   final String androidIcon;
 
-  /// A label for the control.
+  /// A label for the control
   final String label;
 
-  /// The action to be executed by this control.
+  /// The action to be executed by this control
   final MediaActionMessage action;
 
   /// The action string used in [customAction] when the action occurs. This should
@@ -434,36 +419,24 @@ class PlaybackStateMessage {
     this.shuffleMode = AudioServiceShuffleModeMessage.none,
     this.captioningEnabled = false,
     this.queueIndex,
-  })  : assert(
-          androidCompactActionIndices == null ||
-              androidCompactActionIndices.length <= 3,
-        ),
+  })  : assert(androidCompactActionIndices == null || androidCompactActionIndices.length <= 3),
         updateTime = updateTime ?? DateTime.now();
 
-  factory PlaybackStateMessage.fromMap(
-    Map<String, dynamic> map,
-  ) =>
-      PlaybackStateMessage(
-        processingState:
-            AudioProcessingStateMessage.values[map['processingState'] as int],
+  factory PlaybackStateMessage.fromMap(Map<String, dynamic> map) => PlaybackStateMessage(
+        processingState: AudioProcessingStateMessage.values[map['processingState'] as int],
         playing: map['playing'] as bool,
         controls: const [],
         androidCompactActionIndices: null,
-        systemActions: (map['systemActions'] as List)
-            .map((dynamic action) => MediaActionMessage.values[action as int])
-            .toSet(),
+        systemActions:
+            (map['systemActions'] as List).map((dynamic action) => MediaActionMessage.values[action as int]).toSet(),
         updatePosition: Duration(microseconds: map['updatePosition'] as int),
-        bufferedPosition:
-            Duration(microseconds: map['bufferedPosition'] as int),
+        bufferedPosition: Duration(microseconds: map['bufferedPosition'] as int),
         speed: map['speed'] as double,
-        updateTime:
-            DateTime.fromMillisecondsSinceEpoch(map['updateTime'] as int),
+        updateTime: DateTime.fromMillisecondsSinceEpoch(map['updateTime'] as int),
         errorCode: map['errorCode'] as int?,
         errorMessage: map['errorMessage'] as String?,
-        repeatMode:
-            AudioServiceRepeatModeMessage.values[map['repeatMode'] as int],
-        shuffleMode:
-            AudioServiceShuffleModeMessage.values[map['shuffleMode'] as int],
+        repeatMode: AudioServiceRepeatModeMessage.values[map['repeatMode'] as int],
+        shuffleMode: AudioServiceShuffleModeMessage.values[map['shuffleMode'] as int],
         captioningEnabled: map['captioningEnabled'] as bool,
         queueIndex: map['queueIndex'] as int?,
       );
@@ -565,7 +538,11 @@ class LocalAndroidPlaybackInfoMessage extends AndroidPlaybackInfoMessage {
 }
 
 /// The buttons on a headset.
-enum MediaButtonMessage { media, next, previous }
+enum MediaButtonMessage {
+  media,
+  next,
+  previous,
+}
 
 /// The available shuffle modes for the queue.
 enum AudioServiceShuffleModeMessage { none, all, group }
@@ -665,8 +642,7 @@ class MediaItemMessage {
 
   /// Creates a [MediaItemMessage] from a map of key/value pairs corresponding to
   /// fields of this class.
-  factory MediaItemMessage.fromMap(Map<String, dynamic> raw) =>
-      MediaItemMessage(
+  factory MediaItemMessage.fromMap(Map<String, dynamic> raw) => MediaItemMessage(
         id: raw['id'] as String,
         title: raw['title'] as String,
         uri: raw['uri'] as String?,
@@ -674,20 +650,13 @@ class MediaItemMessage {
         album: raw['album'] as String?,
         artist: raw['artist'] as String?,
         genre: raw['genre'] as String?,
-        duration: raw['duration'] != null
-            ? Duration(milliseconds: raw['duration'] as int)
-            : null,
-        artUri:
-            raw['artUri'] != null ? Uri.parse(raw['artUri'] as String) : null,
+        duration: raw['duration'] != null ? Duration(milliseconds: raw['duration'] as int) : null,
+        artUri: raw['artUri'] != null ? Uri.parse(raw['artUri'] as String) : null,
         playable: raw['playable'] as bool?,
         displayTitle: raw['displayTitle'] as String?,
         displaySubtitle: raw['displaySubtitle'] as String?,
         displayDescription: raw['displayDescription'] as String?,
-        rating: raw['rating'] != null
-            ? RatingMessage.fromMap(
-                _castMap(raw['rating'] as Map<dynamic, dynamic>)!,
-              )
-            : null,
+        rating: raw['rating'] != null ? RatingMessage.fromMap(_castMap(raw['rating'] as Map<dynamic, dynamic>)!) : null,
         isLive: raw['isLive'] as bool?,
         extras: _castMap(raw['extras'] as Map<dynamic, dynamic>?),
       );
@@ -764,7 +733,10 @@ class RatingMessage {
   bool get isRated => value != null;
 
   Map<String, dynamic> toMap() {
-    return <String, dynamic>{'type': type.index, 'value': value};
+    return <String, dynamic>{
+      'type': type.index,
+      'value': value,
+    };
   }
 
   RatingMessage.fromMap(Map<String, dynamic> raw)
@@ -811,10 +783,13 @@ class OnNotificationClickedRequest {
   @literal
   const OnNotificationClickedRequest({required this.clicked});
 
-  factory OnNotificationClickedRequest.fromMap(Map<String, dynamic> map) =>
-      OnNotificationClickedRequest(clicked: map['clicked'] == null);
+  factory OnNotificationClickedRequest.fromMap(Map<String, dynamic> map) => OnNotificationClickedRequest(
+        clicked: map['clicked'] == null,
+      );
 
-  Map<String, dynamic> toMap() => <String, dynamic>{'clicked': clicked};
+  Map<String, dynamic> toMap() => <String, dynamic>{
+        'clicked': clicked,
+      };
 }
 
 class SetStateRequest {
@@ -823,7 +798,9 @@ class SetStateRequest {
   @literal
   const SetStateRequest({required this.state});
 
-  Map<String, dynamic> toMap() => <String, dynamic>{'state': state.toMap()};
+  Map<String, dynamic> toMap() => <String, dynamic>{
+        'state': state.toMap(),
+      };
 }
 
 class SetQueueRequest {
@@ -902,7 +879,9 @@ class PrepareFromMediaIdRequest {
   @literal
   const PrepareFromMediaIdRequest({required this.mediaId, this.extras});
 
-  Map<String, dynamic> toMap() => <String, dynamic>{'mediaId': mediaId};
+  Map<String, dynamic> toMap() => <String, dynamic>{
+        'mediaId': mediaId,
+      };
 }
 
 class PrepareFromSearchRequest {
@@ -945,7 +924,9 @@ class PlayFromMediaIdRequest {
   @literal
   const PlayFromMediaIdRequest({required this.mediaId, this.extras});
 
-  Map<String, dynamic> toMap() => <String, dynamic>{'mediaId': mediaId};
+  Map<String, dynamic> toMap() => <String, dynamic>{
+        'mediaId': mediaId,
+      };
 }
 
 class PlayFromSearchRequest {
@@ -998,7 +979,9 @@ class ClickRequest {
   @literal
   const ClickRequest({required this.button});
 
-  Map<String, dynamic> toMap() => <String, dynamic>{'button': button.index};
+  Map<String, dynamic> toMap() => <String, dynamic>{
+        'button': button.index,
+      };
 }
 
 class StopRequest {
@@ -1049,7 +1032,9 @@ class RemoveQueueItemAtRequest {
   @literal
   const RemoveQueueItemAtRequest({required this.index});
 
-  Map<String, dynamic> toMap() => <String, dynamic>{'index': index};
+  Map<String, dynamic> toMap() => <String, dynamic>{
+        'index': index,
+      };
 }
 
 class SkipToNextRequest {
@@ -1086,7 +1071,9 @@ class SkipToQueueItemRequest {
   @literal
   const SkipToQueueItemRequest({required this.index});
 
-  Map<String, dynamic> toMap() => <String, dynamic>{'index': index};
+  Map<String, dynamic> toMap() => <String, dynamic>{
+        'index': index,
+      };
 }
 
 class SeekRequest {
@@ -1119,7 +1106,9 @@ class SetCaptioningEnabledRequest {
   @literal
   const SetCaptioningEnabledRequest({required this.enabled});
 
-  Map<String, dynamic> toMap() => <String, dynamic>{'enabled': enabled};
+  Map<String, dynamic> toMap() => <String, dynamic>{
+        'enabled': enabled,
+      };
 }
 
 class SetRepeatModeRequest {
@@ -1150,7 +1139,9 @@ class SeekBackwardRequest {
   @literal
   const SeekBackwardRequest({required this.begin});
 
-  Map<String, dynamic> toMap() => <String, dynamic>{'begin': begin};
+  Map<String, dynamic> toMap() => <String, dynamic>{
+        'begin': begin,
+      };
 }
 
 class SeekForwardRequest {
@@ -1159,7 +1150,9 @@ class SeekForwardRequest {
   @literal
   const SeekForwardRequest({required this.begin});
 
-  Map<String, dynamic> toMap() => <String, dynamic>{'begin': begin};
+  Map<String, dynamic> toMap() => <String, dynamic>{
+        'begin': begin,
+      };
 }
 
 class SetSpeedRequest {
@@ -1168,7 +1161,9 @@ class SetSpeedRequest {
   @literal
   const SetSpeedRequest({required this.speed});
 
-  Map<String, dynamic> toMap() => <String, dynamic>{'speed': speed};
+  Map<String, dynamic> toMap() => <String, dynamic>{
+        'speed': speed,
+      };
 }
 
 class CustomActionRequest {
@@ -1228,7 +1223,9 @@ class GetMediaItemRequest {
   @literal
   const GetMediaItemRequest({required this.mediaId});
 
-  Map<String, dynamic> toMap() => <String, dynamic>{'mediaId': mediaId};
+  Map<String, dynamic> toMap() => <String, dynamic>{
+        'mediaId': mediaId,
+      };
 }
 
 class GetMediaItemResponse {
@@ -1272,7 +1269,9 @@ class AndroidSetRemoteVolumeRequest {
   @literal
   const AndroidSetRemoteVolumeRequest({required this.volumeIndex});
 
-  Map<String, dynamic> toMap() => <String, dynamic>{'volumeIndex': volumeIndex};
+  Map<String, dynamic> toMap() => <String, dynamic>{
+        'volumeIndex': volumeIndex,
+      };
 }
 
 class AndroidAdjustRemoteVolumeRequest {
@@ -1292,7 +1291,9 @@ class ConfigureRequest {
   @literal
   const ConfigureRequest({required this.config});
 
-  Map<String, dynamic> toMap() => <String, dynamic>{'config': config.toMap()};
+  Map<String, dynamic> toMap() => <String, dynamic>{
+        'config': config.toMap(),
+      };
 }
 
 /// The options to use when configuring the [AudioServicePlatform].
@@ -1405,14 +1406,12 @@ class AudioServiceConfigMessage {
         'androidResumeOnClick': androidResumeOnClick,
         'androidNotificationChannelId': androidNotificationChannelId,
         'androidNotificationChannelName': androidNotificationChannelName,
-        'androidNotificationChannelDescription':
-            androidNotificationChannelDescription,
+        'androidNotificationChannelDescription': androidNotificationChannelDescription,
         // ignore: deprecated_member_use
         'notificationColor': notificationColor?.value, //_colorValue,
         'androidNotificationIcon': androidNotificationIcon,
         'androidShowNotificationBadge': androidShowNotificationBadge,
-        'androidNotificationClickStartsActivity':
-            androidNotificationClickStartsActivity,
+        'androidNotificationClickStartsActivity': androidNotificationClickStartsActivity,
         'androidNotificationOngoing': androidNotificationOngoing,
         'androidStopForegroundOnPause': androidStopForegroundOnPause,
         'artDownscaleWidth': artDownscaleWidth,
@@ -1429,8 +1428,7 @@ class AudioServiceConfigMessage {
 /// Used mostly to unwrap [MethodCall.arguments] which in case with maps
 /// is always `Map<Object?, Object?>`.
 @pragma('vm:prefer-inline')
-Map<String, dynamic>? _castMap(Map<dynamic, dynamic>? map) =>
-    map?.cast<String, dynamic>();
+Map<String, dynamic>? _castMap(Map<dynamic, dynamic>? map) => map?.cast<String, dynamic>();
 
 /// Reimplements deprecated Color.value.
 // extension _ColorExtension on Color {

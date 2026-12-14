@@ -212,7 +212,7 @@ public class AudioServicePlugin implements FlutterPlugin, ActivityAware {
     private final MediaBrowserCompat.ConnectionCallback connectionCallback = new MediaBrowserCompat.ConnectionCallback() {
         @Override
         public void onConnected() {
-            if (applicationContext == null) return;
+            if (applicationContext == null) return; 
             try {
                 MediaSessionCompat.Token token = mediaBrowser.getSessionToken();
                 mediaController = new MediaControllerCompat(applicationContext, token);
@@ -837,7 +837,7 @@ public class AudioServicePlugin implements FlutterPlugin, ActivityAware {
                 case "setMediaItem": {
                     Executors.newSingleThreadExecutor().execute(() -> {
                         try {
-                            Map<?, ?> rawMediaItem = (Map<?, ?>) args.get("mediaItem");
+                            Map<?, ?> rawMediaItem = (Map<?, ?>)args.get("mediaItem");
                             MediaMetadataCompat mediaMetadata = createMediaMetadata(rawMediaItem);
                             AudioService.instance.setMetadata(mediaMetadata);
                             handler.post(() -> result.success(null));
